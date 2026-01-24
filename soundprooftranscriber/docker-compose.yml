@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  kaggle-sound-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kaggle-sound-api
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_APP=main
