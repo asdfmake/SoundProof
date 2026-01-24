@@ -1,0 +1,14 @@
+version: "3.9"
+
+services:
+  nextjs:
+    container_name: soundproof-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:5000/transcribe
+    restart: unless-stopped
