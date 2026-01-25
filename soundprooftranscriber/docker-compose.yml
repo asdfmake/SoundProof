@@ -1,11 +1,11 @@
 version: "3.9"
 
 services:
-  kaggle-sound-api:
+  soundproof-transcriber:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: kaggle-sound-api
+    container_name: soundproof-transcriber
     ports:
       - "5000:5000"
     environment:
