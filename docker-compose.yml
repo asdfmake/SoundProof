@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  soundproof-transcriber:
+    container_name: soundproof-transcriber
+    build:
+      context: ./soundprooftranscriber
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: production
+      FLASK_APP: main
+    restart: unless-stopped
+
+  soundproof-frontend:
+    container_name: soundproof-frontend
+    build:
+      context: ./soundprooffrontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BACKEND_URL: http://localhost:5000/transcribe
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - soundproof-transcriber
+    restart: unless-stopped
