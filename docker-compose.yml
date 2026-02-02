@@ -18,12 +18,11 @@ services:
     build:
       context: ./soundprooffrontend
       dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_BACKEND_URL: http://localhost:5000/transcribe
     ports:
       - "3000:3000"
     environment:
       NODE_ENV: production
+      BACKEND_URL: http://soundproof-transcriber:5000/transcribe
     depends_on:
       - soundproof-transcriber
     restart: unless-stopped

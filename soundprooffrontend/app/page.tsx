@@ -21,7 +21,6 @@ export default function AudioRecorder() {
   const [audioURL, setAudioURL] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
-  // Mock backend results for now
   const [intent, setIntent] = useState<Intent | null>(null);
   const [transcript, setTranscript] = useState("");
 
@@ -49,20 +48,25 @@ export default function AudioRecorder() {
   };
 
   const submitAudio = async () => {
-    if (!audioBlob || !BACKEND_URL) return;
+    if (!audioBlob) return;
 
     setIsUploading(true);
 
     const formData = new FormData();
     formData.append("file", audioBlob, "recording.webm");
 
-    const res = await fetch(BACKEND_URL, {
+    const res = await fetch("/api/transcript", {
       method: "POST",
       body: formData,
     });
 
-    const data = await res.json();
+    if (!res.ok) {
+      setIsUploading(false);
+      console.error("Failed to upload audio");
+      return;
+    }
 
+    const data = await res.json();
     setTranscript(data.transcript);
     setIntent(data.intent);
     setIsUploading(false);
