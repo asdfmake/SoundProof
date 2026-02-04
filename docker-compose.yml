@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   soundproof-transcriber:
     container_name: soundproof-transcriber
@@ -16,7 +14,7 @@ services:
   soundproof-frontend:
     container_name: soundproof-frontend
     build:
-      context: ./soundprooffrontend
+      context: ./soundproof-new-frontend
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
