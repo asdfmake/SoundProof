@@ -1,0 +1,3 @@
+[submodule "soundproof-new-frontend"]
+	path = soundproof-new-frontend
+	url = https://github.com/asdfmake/soundproof-new-frontend.git
