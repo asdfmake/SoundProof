@@ -6,7 +6,6 @@ import tempfile
 import os
 import uuid
 import logging
-from werkzeug.utils import secure_filename
 
 from app.model import transcribe_audio
 from app.intent import summarize_intent
@@ -26,6 +25,19 @@ CORS(app, origins=config.CORS_ORIGINS.split(","))
 
 # Readiness flag (set to True after initialization complete)
 _readiness_state = {"ready": False}
+
+
+def _evaluate_readiness() -> tuple[bool, str | None]:
+    """Evaluate runtime readiness checks for serving requests."""
+    if not callable(transcribe_audio):
+        return False, "transcription model is not available"
+    if not callable(summarize_intent):
+        return False, "intent model is not available"
+    if not os.path.isdir(config.TEMP_DIR):
+        return False, f"temp dir does not exist: {config.TEMP_DIR}"
+    if not os.access(config.TEMP_DIR, os.W_OK):
+        return False, f"temp dir is not writable: {config.TEMP_DIR}"
+    return True, None
 
 
 @app.before_request
@@ -65,12 +77,15 @@ def healthz():
 @app.route("/readyz", methods=["GET"])
 def readyz():
     """Readiness check endpoint."""
-    if _readiness_state["ready"]:
+    ready, reason = _evaluate_readiness()
+    _readiness_state["ready"] = ready
+
+    if ready:
         logger.info("Readiness check passed")
         return jsonify({"status": "ready"}), 200
     else:
-        logger.warning("Readiness check failed: service not yet ready")
-        return jsonify({"status": "not_ready", "reason": "Model initialization in progress"}), 503
+        logger.warning(f"Readiness check failed: {reason}")
+        return jsonify({"status": "not_ready", "reason": reason}), 503
 
 
 @app.route("/version", methods=["GET"])
@@ -165,10 +180,16 @@ def welcome():
     return jsonify({"message": "SoundProof Transcriber API", "version": config.VERSION}), 200
 
 
+# Evaluate readiness during import/startup so gunicorn workers are marked correctly.
+_readiness_state["ready"], _ = _evaluate_readiness()
+
+
 if __name__ == "__main__":
-    # Mark service as ready after initialization
-    _readiness_state["ready"] = True
+    # Re-evaluate readiness after startup
+    _readiness_state["ready"], readiness_reason = _evaluate_readiness()
     logger.info(f"Starting SoundProof API v{config.VERSION}", extra={"version": config.VERSION})
+    if not _readiness_state["ready"]:
+        logger.warning(f"Startup readiness warning: {readiness_reason}")
     
     # Use development server only if DEBUG is explicitly enabled
     if config.DEBUG:
